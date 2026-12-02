@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cómo hacer swap de tokens en Solana: guía sencilla y bridge entre cadenas</title>
+  <meta name="description" content="Guía sencilla para hacer swap de tokens en Solana con Jupiter y pasar activos a Solana con el bridge de Mayan. Comisiones, slippage y comprobaciones de seguridad.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Swap Solana Tokens">
+  <meta property="og:title" content="Cómo hacer swap de tokens en Solana: guía sencilla y bridge entre cadenas">
+  <meta property="og:description" content="Guía sencilla para hacer swap de tokens en Solana con Jupiter y pasar activos a Solana con el bridge de Mayan. Comisiones, slippage y seguridad.">
+  <meta property="og:url" content="https://swapsolanatokens.com/swap-and-bridge-guide-es.html">
+  <meta property="og:image" content="https://swapsolanatokens.com/logo.png">
+  <meta property="og:image:alt" content="Logo de Swap Solana Tokens">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@swapsolanasite">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="canonical" href="https://swapsolanatokens.com/swap-and-bridge-guide-es.html">
+  <link rel="alternate" hreflang="es" href="https://swapsolanatokens.com/swap-and-bridge-guide-es.html">
+  <link rel="alternate" hreflang="en" href="https://swapsolanatokens.com/swap-and-bridge-guide.html">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0d0b1e">
+  <!-- Applies the saved light / dark theme before the first paint (no defer on purpose). -->
+  <script src="theme.js?v=1"></script>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Structured data (JSON-LD): a data block, not executable code, so the
+       CSP script-src directive does not apply. The FAQ text must match the
+       visible FAQ on the page. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://swapsolanatokens.com/swap-and-bridge-guide-es.html#article",
+        "headline": "Cómo hacer swap de tokens en Solana: guía sencilla y bridge entre cadenas",
+        "description": "Guía para hacer swap de tokens en Solana con Jupiter y pasar activos a Solana con el bridge de Mayan.",
+        "inLanguage": "es",
+        "image": "https://swapsolanatokens.com/logo.png",
+        "mainEntityOfPage": "https://swapsolanatokens.com/swap-and-bridge-guide-es.html",
+        "dateModified": "2026-12-02",
+        "author": { "@type": "Organization", "name": "Swap Solana Tokens", "url": "https://swapsolanatokens.com/" },
+        "publisher": { "@type": "Organization", "name": "Swap Solana Tokens", "url": "https://swapsolanatokens.com/" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://swapsolanatokens.com/swap-and-bridge-guide-es.html#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Necesito una cuenta para hacer swap o bridge?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. No hay registro. Conectas tu propia wallet dentro del widget y apruebas cada transacción allí."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Necesito SOL en mi wallet para hacer swap en Solana?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Guarda una pequeña cantidad de SOL para pagar las comisiones de red de Solana. Sin ella la transacción no se puede enviar, aunque tengas muchos otros tokens."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Por qué falló mi swap?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "La causa más común es que el precio se mueva más allá de tu tolerancia de slippage entre la cotización y el momento en que la transacción se confirma. Otras causas son la congestión de la red y no tener suficiente SOL para las comisiones. Actualiza la cotización e inténtalo de nuevo, o ajusta el slippage si el mercado se mueve rápido."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuánto tarda un bridge?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Depende de la ruta, de las cadenas involucradas y de las condiciones de la red. El widget muestra una estimación junto con la cotización antes de que confirmes. Mantén la página abierta y sigue el estado que aparece en el widget hasta que lleguen los activos."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué comisiones pagaré?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Un swap incluye la comisión de referido de este sitio, del 0,5 %, además de las comisiones de red y de cualquier impacto en el precio. Un bridge incluye la comisión de referido de este sitio, del 0,30 %, además de las comisiones del protocolo y del gas de la cadena desde la que envías. Todo esto aparece en la cotización del widget antes de que firmes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Es esto un DEX de swap de Solana?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Es una interfaz para uno, no un exchange propio. El panel de swap funciona con Jupiter, que agrega la liquidez de los DEX de Solana, así que las cotizaciones y la ejecución vienen de la infraestructura de Jupiter. El sitio nunca tiene tus fondos."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo hago swap de un token que no está en la lista por defecto?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pega la dirección mint del token en el buscador encima del swap, o en el buscador de tokens del widget, después de obtenerla por los canales oficiales del proyecto. Luego revisa el nombre, el símbolo, la liquidez y el impacto en el precio antes de hacer swap. Si no hay ruta, el widget no muestra cotización."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Puedo también enviar activos desde Solana a otra cadena?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No desde este sitio. El bridge de aquí solo trae activos a Solana desde otras cadenas compatibles, como Ethereum, BNB Chain, Polygon y Arbitrum. Para enviar activos desde Solana a otra cadena puedes usar la app de Mayan en mayan.finance u otro bridge en el que confíes, y cambiar primero a un activo muy compatible como SOL o USDC si tu token no está listado."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- Footer styles shared with index.html and how-it-works.html. -->
+  <link rel="stylesheet" href="shared.css?v=1">
+  <link rel="stylesheet" href="theme.css?v=1">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0d0b1e;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #e8f9ff;
+      line-height: 1.6;
+    }
+    a { color: #c7f284; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      background: rgba(13, 11, 30, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .topbar-inner {
+      width: 100%;
+      max-width: 760px;
+      height: 52px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #c7f284;
+      text-decoration: none;
+    }
+    .brand img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    .cta {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0d0b1e;
+      background: linear-gradient(135deg, #d4ff7a, #8f7bff);
+      padding: 7px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    main {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 20px 24px;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 38px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      color: #c7f284;
+    }
+    .lead {
+      font-size: 17.5px;
+      color: rgba(232, 249, 255, 0.75);
+      margin: 0 0 26px;
+    }
+    .meta {
+      font-size: 13px;
+      color: rgba(232, 249, 255, 0.4);
+      margin: 0 0 22px;
+    }
+    .toc, .section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 18px;
+    }
+    .toc h2, .section h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      color: #c7f284;
+      line-height: 1.3;
+    }
+    .toc h2 { font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: #e8f9ff; }
+    .toc ol { margin: 0; padding-left: 20px; }
+    .toc li { margin: 4px 0; font-size: 15.5px; }
+    .section h3 {
+      margin: 20px 0 6px;
+      font-size: 17px;
+      color: #e8f9ff;
+    }
+    .section p, .section li {
+      font-size: 16px;
+      color: rgba(232, 249, 255, 0.72);
+    }
+    .section p { margin: 0 0 12px; }
+    .section p:last-child { margin-bottom: 0; }
+    .section ul, .section ol { padding-left: 22px; margin: 0 0 12px; }
+    .section li { margin: 6px 0; }
+    .steps-list { list-style: none; padding: 0 !important; counter-reset: step; }
+    .steps-list li {
+      position: relative;
+      padding-left: 46px;
+      margin: 16px 0;
+      counter-increment: step;
+    }
+    .steps-list li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: #c7f284;
+      background: linear-gradient(135deg, rgba(199, 242, 132, 0.18), rgba(155, 140, 255, 0.18));
+      border: 1px solid rgba(199, 242, 132, 0.3);
+    }
+    .steps-list strong { color: #e8f9ff; display: block; }
+    .callout {
+      margin: 14px 0 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(155, 140, 255, 0.08);
+      border: 1px solid rgba(155, 140, 255, 0.25);
+      font-size: 15px;
+      color: rgba(232, 249, 255, 0.75);
+    }
+    .callout strong { color: #e8f9ff; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      margin: 8px 0 4px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: top;
+      color: rgba(232, 249, 255, 0.72);
+    }
+    th { color: #e8f9ff; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    details { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    details:last-child { border-bottom: none; }
+    summary {
+      cursor: pointer;
+      padding: 14px 0;
+      font-weight: 600;
+      font-size: 16px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #e8f9ff;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: #c7f284; font-size: 20px; }
+    details[open] summary::after { content: "\2212"; }
+    details p { margin: 0 0 14px; font-size: 15px; }
+    .cta-block {
+      text-align: center;
+      padding: 28px 24px;
+    }
+    .cta-block p { margin-bottom: 16px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 15.5px;
+      padding: 11px 26px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #0d0b1e;
+      background: linear-gradient(135deg, #d4ff7a, #8f7bff);
+    }
+    .btn.secondary {
+      color: #c7f284;
+      background: rgba(199, 242, 132, 0.08);
+      border: 1px solid rgba(199, 242, 132, 0.4);
+    }
+    .disclaimer {
+      font-size: 13.5px;
+      color: rgba(232, 249, 255, 0.4);
+      line-height: 1.55;
+    }
+    /* Footer: same markup and styles as the other pages (shared.css). */
+    footer {
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 40px;
+    }
+    @media (max-width: 560px) {
+      main { padding-top: 28px; }
+      .toc, .section { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/?lang=es">
+        <img src="logo.png" alt="Logo de Swap Solana Tokens">
+        Swap Solana Tokens
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Cambiar a modo claro" title="Cambiar a modo claro" aria-pressed="false"><svg class="ti-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ti-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+        <a class="cta" href="/?lang=es">Abrir el swap</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1>Cómo hacer swap de tokens en Solana: guía sencilla y bridge entre cadenas</h1>
+    <p class="meta">Actualizado diciembre de 2026 · Lectura de unos 7 minutos</p>
+    <p class="lead">¿Quieres hacer swap de tokens en Solana? Esta guía explica paso a paso cómo hacer swap de tokens SPL en Solana con Jupiter, y cómo pasar activos desde otras cadenas con un bridge: Mayan trae activos a Solana desde Ethereum, BNB Chain y Polygon. Las dos herramientas están en una sola página, <a href="/?lang=es">swapsolanatokens.com</a>: una app de swap en Solana sin custodia y sin registro.</p>
+    <p class="meta"><a href="swap-and-bridge-guide.html">Read in English</a></p>
+
+    <nav class="toc" aria-label="Índice">
+      <h2>En esta guía</h2>
+      <ol>
+        <li><a href="#basics">Lo básico: swap frente a bridge</a></li>
+        <li><a href="#before-you-start">Antes de empezar</a></li>
+        <li><a href="#swap">Cómo hacer swap de tokens en Solana</a></li>
+        <li><a href="#any-token">Hacer swap de cualquier token, incluidos los nuevos o pequeños</a></li>
+        <li><a href="#bridge">Cómo hacer bridge a Solana</a></li>
+        <li><a href="#fees">Comisiones, slippage e impacto en el precio</a></li>
+        <li><a href="#safety">Lista de seguridad</a></li>
+        <li><a href="#troubleshooting">Solución de problemas</a></li>
+        <li><a href="#faq">Preguntas frecuentes</a></li>
+      </ol>
+    </nav>
+
+    <section class="section" id="basics">
+      <h2>Lo básico: swap frente a bridge</h2>
+      <p>Mucha gente los confunde, pero resuelven problemas distintos. Un swap en Solana ocurre dentro de una sola cadena, a través de un agregador de DEX. Un swap entre cadenas, normalmente llamado bridge, mueve valor de una blockchain a otra.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th></th><th>Swap</th><th>Bridge</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Qué hace</th><td>Cambia un token por otro en la misma cadena</td><td>Mueve valor de una blockchain a otra</td></tr>
+            <tr><th scope="row">Ejemplo</th><td>SOL por USDC, ambos en Solana</td><td>ETH en Ethereum a SOL en Solana</td></tr>
+            <tr><th scope="row">Impulsado por</th><td>Jupiter, el agregador de swaps de Solana</td><td>Mayan, un protocolo entre cadenas</td></tr>
+            <tr><th scope="row">Wallet necesaria</th><td>Una wallet de Solana</td><td>Una wallet en la cadena desde la que envías, más una dirección de Solana para recibir</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Un camino habitual es hacer bridge primero y luego swap: traes los activos a Solana con el bridge y después los cambias por el token que realmente quieres.</p>
+    </section>
+
+    <section class="section" id="before-you-start">
+      <h2>Antes de empezar</h2>
+      <ul>
+        <li><strong>Una wallet.</strong> Para swaps, cualquier wallet de Solana compatible con el widget de Jupiter, como Phantom, Solflare o Backpack. Para bridges desde otra cadena, una wallet en esa cadena, como MetaMask para redes compatibles con Ethereum.</li>
+        <li><strong>Un poco de SOL para comisiones.</strong> Las comisiones de red de Solana se pagan en SOL, así que guarda un saldo pequeño aunque vayas a operar otros tokens.</li>
+        <li><strong>Gas en la cadena de origen.</strong> Al hacer bridge también necesitas el token nativo de la cadena desde la que envías (por ejemplo ETH en Ethereum) para pagar su gas.</li>
+        <li><strong>La dirección correcta del token.</strong> Muchos tokens comparten nombre o ticker. Confirma la dirección del contrato (mint) antes de operar.</li>
+      </ul>
+      <p>No se necesita cuenta ni registro. Este sitio no tiene custodia: nunca guarda tus fondos ni tus claves privadas, y cada transacción se firma en tu propia wallet.</p>
+    </section>
+
+    <section class="section" id="swap">
+      <h2>Cómo hacer swap de tokens en Solana</h2>
+      <p>La pestaña Swap es una interfaz de DEX de swaps en Solana construida sobre Jupiter. Jupiter es un agregador: en lugar de operar en un único exchange, compara rutas entre las fuentes de liquidez de Solana y te muestra la mejor cotización que encuentra. Sirve como swap de tokens sencillo para SOL, stablecoins, memecoins y la mayoría de los tokens SPL.</p>
+      <ol class="steps-list">
+        <li>
+          <strong>Abre la pestaña Swap y conecta tu wallet</strong>
+          Usa el botón de conectar dentro del widget de swap y elige tu wallet de Solana. En el móvil, si no aparece ninguna opción de wallet, usa los botones de Phantom, Solflare o Backpack para abrir la página dentro del navegador de esa wallet.
+        </li>
+        <li>
+          <strong>Elige qué pagas y qué recibes</strong>
+          Elige el token de entrada y el de salida. También puedes buscar cualquier token por nombre, símbolo o dirección mint en el buscador encima del swap, o tocar un token del panel Top movers para cargarlo como token de salida. Top movers tiene dos paneles lado a lado: Tendencias muestra las mayores subidas y bajadas de 24 horas, y Mayor volumen muestra los 10 tokens de Solana más operados del día.
+        </li>
+        <li>
+          <strong>Introduce una cantidad</strong>
+          Escribe la cantidad a cambiar, o usa los accesos de saldo del widget. Deja un poco de SOL sin tocar para las comisiones de red.
+        </li>
+        <li>
+          <strong>Revisa la cotización</strong>
+          Comprueba la cantidad que vas a recibir, la ruta, el impacto en el precio y el ajuste de slippage. La comisión de este sitio ya está incluida en la cotización, así que lo que ves es lo que obtienes.
+        </li>
+        <li>
+          <strong>Confirma en tu wallet</strong>
+          Aprueba la transacción cuando tu wallet lo pida. Solana suele confirmar en pocos segundos. Si el precio supera tu tolerancia de slippage, el swap no se ejecuta y tus tokens permanecen en tu wallet.
+        </li>
+      </ol>
+      <p>El gráfico de precios sigue al token que seleccionaste, y te ayuda a ver la evolución reciente antes de operar. Aparece junto al swap en pantallas anchas y debajo en el móvil. Es solo informativo y puede ir algo por detrás de la cotización en vivo, así que para decidir confía siempre en la cotización del widget de swap.</p>
+    </section>
+
+    <section class="section" id="any-token">
+      <h2>Hacer swap de cualquier token, incluidos los nuevos o pequeños</h2>
+      <p>No todos los tokens aparecen en las listas de Top movers. Así puedes hacer swap de un token en Solana cuando no lo encuentras de inmediato.</p>
+      <ol class="steps-list">
+        <li>
+          <strong>Obtén la dirección mint de una fuente fiable</strong>
+          Usa la web oficial del proyecto o sus redes sociales oficiales, o un explorador de bloques. No copies una dirección de una respuesta al azar ni de un mensaje privado.
+        </li>
+        <li>
+          <strong>Pégala en el buscador</strong>
+          Pega la dirección mint en el buscador encima del swap y el token se carga de inmediato, con su gráfico. También puedes pegarla en el selector de tokens dentro del widget de swap, que muestra los tokens que reconoce, con las advertencias que tenga sobre ellos. Buscar por nombre también funciona, pero suele devolver varios tokens parecidos con el mismo ticker, así que compara la dirección mint y la liquidez de cada resultado.
+        </li>
+        <li>
+          <strong>Revisa los datos antes de operar</strong>
+          Compara el nombre, el símbolo y la dirección, y mira la liquidez y el impacto en el precio de la cotización. Los tokens con poca liquidez pueden moverse con brusquedad, y tickers parecidos suelen pertenecer a tokens sin relación. La insignia "Verificado por Jupiter" indica que el token está en la lista de verificados de Jupiter; no significa que sea seguro. Los tokens no verificados llevan una advertencia, y los que todavía tienen autoridad de mint o de freeze se marcan en los resultados.
+        </li>
+      </ol>
+      <p>Si un token no se puede operar por ninguna ruta, el widget no mostrará cotización. Normalmente eso significa que en este momento no hay liquidez para ese token en Solana.</p>
+      <p>También puedes compartir un token con un enlace directo: añade <strong>?to=</strong> y la dirección mint a la dirección del sitio, como en <strong>swapsolanatokens.com/?to=&lt;mint&gt;</strong>. El enlace abre el swap y el gráfico con ese token cargado. Verifica la dirección mint de cualquier enlace que recibas antes de operar.</p>
+    </section>
+
+    <section class="section" id="bridge">
+      <h2>Cómo hacer bridge a Solana</h2>
+      <p>La pestaña Bridge usa Mayan, un protocolo independiente entre cadenas, para que puedas hacer un swap de Mayan desde otras redes hacia Solana sin salir de la página. Permite mover activos desde varias cadenas, como Ethereum, BNB Chain, Polygon y Arbitrum, hacia Solana. Según la ruta, puedes enviar un activo en la cadena de origen y recibir otro distinto en Solana, tal como aparece en el widget. Enviar activos desde Solana no está disponible en este sitio.</p>
+      <ol class="steps-list">
+        <li>
+          <strong>Abre la pestaña Bridge</strong>
+          El widget se abre con Ethereum a Solana preseleccionado. Puedes cambiar la cadena de origen y los tokens de cada lado.
+        </li>
+        <li>
+          <strong>Elige la cadena y el token de origen</strong>
+          Elige la cadena desde la que envías y el activo que quieres enviar. Conecta una wallet en esa cadena cuando se te pida.
+        </li>
+        <li>
+          <strong>Elige el destino</strong>
+          Elige Solana como cadena de destino y el token que quieres recibir. Asegúrate de que la dirección de Solana que recibe sea una wallet tuya.
+        </li>
+        <li>
+          <strong>Revisa la ruta y las comisiones</strong>
+          La cotización muestra la cantidad que vas a recibir, el tiempo estimado y las comisiones. Compáralo con lo que esperas antes de continuar.
+        </li>
+        <li>
+          <strong>Confirma y espera la llegada</strong>
+          Aprueba en tu wallet y mantén la página abierta para seguir el estado en el widget. El tiempo depende de la ruta y de la red. Cuando los activos lleguen a tu wallet de Solana, puedes pasar a la pestaña Swap y operarlos.
+        </li>
+      </ol>
+      <div class="callout">
+        <strong>Consejo:</strong> la primera vez que uses una ruta nueva, prueba con una cantidad pequeña. Cuesta algo más en comisiones, pero confirma que la dirección, el token y la cadena son los que pretendías antes de mover una cantidad mayor.
+      </div>
+      <h3>Sacar activos de Solana</h3>
+      <p>El bridge de este sitio solo entra a Solana. Para mover un token desde Solana a otra cadena, como Polygon, puedes usar la app propia de Mayan en <a href="https://mayan.finance" target="_blank" rel="noopener noreferrer">mayan.finance</a> u otro bridge en el que confíes. Si el token exacto no aparece en esa ruta, una solución habitual es cambiarlo primero por un activo muy compatible, como SOL o USDC, en la pestaña Swap, hacer bridge de ese activo y luego hacer swap en la cadena de destino por el token que quieres. El soporte depende de lo que el bridge tenga listado en ese momento, así que revisa la cotización antes de comprometerte.</p>
+    </section>
+
+    <section class="section" id="fees">
+      <h2>Comisiones, slippage e impacto en el precio</h2>
+      <h3>Comisiones de referido de este sitio</h3>
+      <p>Para ayudar a mantener esta interfaz, el sitio cobra una pequeña comisión de referido: <strong>0,5 % en swaps</strong> (el mínimo de Jupiter) y <strong>0,30 % en bridges</strong> (configurada mediante el mecanismo de referidos de Mayan). Son independientes: un swap paga solo la comisión de swap y un bridge paga solo la de bridge. Ambas están incluidas en la cotización que ves antes de firmar.</p>
+      <h3>Otros costes que puedes ver</h3>
+      <ul>
+        <li><strong>Comisiones de red.</strong> Se pagan a la blockchain, en SOL en Solana o en el token nativo de la cadena de origen en los bridges.</li>
+        <li><strong>Comisiones del protocolo.</strong> Los bridges pueden incluir sus propios costes de protocolo y de relayers, que aparecen en la cotización.</li>
+        <li><strong>Impacto en el precio.</strong> Las operaciones grandes en mercados poco profundos mueven el precio en tu contra. El widget lo muestra, y pesa más en tokens con poca liquidez.</li>
+      </ul>
+      <h3>Qué significa el slippage</h3>
+      <p>La tolerancia de slippage es el mayor cambio de precio que aceptas entre la cotización y la ejecución. Un valor bajo te protege de malas ejecuciones, pero puede hacer que un swap falle cuando los precios se mueven rápido. Un valor alto hace que los fallos sean menos probables, pero permite que el precio final se aleje más de la cotización. Con tokens volátiles, ajústalo a propósito en lugar de ponerlo al máximo.</p>
+    </section>
+
+    <section class="section" id="safety">
+      <h2>Lista de seguridad</h2>
+      <ul>
+        <li>Comprueba la barra de direcciones: debes estar en <strong>swapsolanatokens.com</strong>. Guárdalo en favoritos en lugar de seguir enlaces de mensajes o anuncios.</li>
+        <li>Verifica la dirección mint del token, sobre todo en tokens recién lanzados o parecidos a otros.</li>
+        <li>Lee lo que tu wallet te pide firmar. Nunca compartas tu frase semilla ni tu clave privada. Ningún swap o bridge legítimo las necesita.</li>
+        <li>Compara la cantidad de salida de la cotización con el precio de mercado. Las diferencias grandes son una señal de alerta.</li>
+        <li>Ten cuidado con los tokens recién creados y de poca liquidez. Los precios pueden oscilar con brusquedad y salir de ellos puede ser difícil.</li>
+        <li>Empieza con cantidades pequeñas en rutas nuevas y aumenta cuando todo llegue como esperabas.</li>
+      </ul>
+      <p>Este sitio es una interfaz independiente. No está afiliado a Jupiter Exchange ni a Mayan, y toda la ruta, el precio y la ejecución vienen de la infraestructura de esos protocolos. Nada de esto es asesoría financiera.</p>
+    </section>
+
+    <section class="section" id="troubleshooting">
+      <h2>Solución de problemas</h2>
+      <h3>El swap falló</h3>
+      <p>La causa habitual es que el precio se mueva más allá de tu tolerancia de slippage, o la congestión de la red. Actualiza la cotización e inténtalo de nuevo, o ajusta el slippage si el mercado se mueve rápido. Solana puede cobrar una pequeña comisión de red por una transacción que llega a la cadena pero falla; esa comisión va a la red.</p>
+      <h3>Mi wallet no aparece en el móvil</h3>
+      <p>En un navegador móvil normal, el widget de swap a veces no detecta la wallet. Abre la página dentro del navegador integrado de tu wallet con los botones de acceso que aparecen en la pestaña Swap.</p>
+      <h3>El widget de bridge no carga</h3>
+      <p>Suele ser un problema temporal de red. Usa el botón de reintentar del panel Bridge, o recarga la página. Los bloqueadores de anuncios y las extensiones de privacidad estrictas también pueden interferir con los widgets de terceros.</p>
+      <h3>Mis fondos con bridge no han llegado</h3>
+      <p>Los bridges tardan, y la duración depende de la ruta y de la red. Sigue el estado en el widget y revisa tu wallet de destino y la transacción en un explorador de bloques antes de dar nada por perdido. Ten a mano el hash de la transacción por si necesitas contactar con el soporte del protocolo.</p>
+      <h3>No veo mi token después de un swap</h3>
+      <p>Algunas wallets ocultan los tokens que no reconocen. Revisa la transacción en un explorador de bloques y busca el token en la lista de tokens de tu wallet, o añádelo manualmente con su dirección mint.</p>
+    </section>
+
+    <section class="section" id="faq">
+      <h2>Preguntas frecuentes</h2>
+      <details open>
+        <summary>¿Necesito una cuenta para hacer swap o bridge?</summary>
+        <p>No. No hay registro. Conectas tu propia wallet dentro del widget y apruebas cada transacción allí.</p>
+      </details>
+      <details>
+        <summary>¿Necesito SOL en mi wallet para hacer swap en Solana?</summary>
+        <p>Sí, guarda una pequeña cantidad de SOL para pagar las comisiones de red de Solana. Sin ella la transacción no se puede enviar, aunque tengas muchos otros tokens.</p>
+      </details>
+      <details>
+        <summary>¿Por qué falló mi swap?</summary>
+        <p>La causa más común es que el precio se mueva más allá de tu tolerancia de slippage entre la cotización y el momento en que la transacción se confirma. Otras causas son la congestión de la red y no tener suficiente SOL para las comisiones. Actualiza la cotización e inténtalo de nuevo, o ajusta el slippage si el mercado se mueve rápido.</p>
+      </details>
+      <details>
+        <summary>¿Cuánto tarda un bridge?</summary>
+        <p>Depende de la ruta, de las cadenas involucradas y de las condiciones de la red. El widget muestra una estimación junto con la cotización antes de que confirmes. Mantén la página abierta y sigue el estado que aparece en el widget hasta que lleguen los activos.</p>
+      </details>
+      <details>
+        <summary>¿Qué comisiones pagaré?</summary>
+        <p>Un swap incluye la comisión de referido de este sitio, del 0,5 %, además de las comisiones de red y de cualquier impacto en el precio. Un bridge incluye la comisión de referido de este sitio, del 0,30 %, además de las comisiones del protocolo y del gas de la cadena desde la que envías. Todo esto aparece en la cotización del widget antes de que firmes.</p>
+      </details>
+      <details>
+        <summary>¿Es esto un DEX de swap de Solana?</summary>
+        <p>Es una interfaz para uno, no un exchange propio. El panel de swap funciona con Jupiter, que agrega la liquidez de los DEX de Solana, así que las cotizaciones y la ejecución vienen de la infraestructura de Jupiter. El sitio nunca tiene tus fondos.</p>
+      </details>
+      <details>
+        <summary>¿Cómo hago swap de un token que no está en la lista por defecto?</summary>
+        <p>Pega la dirección mint del token en el buscador encima del swap, o en el buscador de tokens del widget, después de obtenerla por los canales oficiales del proyecto. Luego revisa el nombre, el símbolo, la liquidez y el impacto en el precio antes de hacer swap. Si no hay ruta, el widget no muestra cotización.</p>
+      </details>
+      <details>
+        <summary>¿Puedo también enviar activos desde Solana a otra cadena?</summary>
+        <p>No desde este sitio. El bridge de aquí solo trae activos a Solana desde otras cadenas compatibles, como Ethereum, BNB Chain, Polygon y Arbitrum. Para enviar activos desde Solana a otra cadena puedes usar la app de Mayan en mayan.finance u otro bridge en el que confíes, y cambiar primero a un activo muy compatible como SOL o USDC si tu token no está listado.</p>
+      </details>
+    </section>
+
+    <section class="section cta-block">
+      <h2>¿Lo probamos?</h2>
+      <p>Haz swap de cualquier token SPL por la mejor ruta disponible, o trae activos desde otra cadena. Sin custodia y sin registro.</p>
+      <div class="cta-row">
+        <a class="btn" href="/?lang=es">Empezar a hacer swap</a>
+        <a class="btn secondary" href="/?lang=es#bridge-section">Abrir el bridge</a>
+      </div>
+    </section>
+
+    <p class="disclaimer">Operar con criptomonedas y hacer bridges entre cadenas implica un riesgo sustancial, incluida la pérdida total. Los precios de los tokens son volátiles. La información de esta página es educativa y puede cambiar cuando Jupiter y Mayan actualicen sus productos; consulta su documentación oficial en <a href="https://dev.jup.ag/" target="_blank" rel="noopener noreferrer">dev.jup.ag</a> y <a href="https://mayan.finance" target="_blank" rel="noopener noreferrer">mayan.finance</a> para ver los detalles más recientes. Eres el único responsable de verificar las direcciones de los tokens, los detalles de las transacciones y las aprobaciones de tu wallet antes de firmar.</p>
+  </main>
+
+  <!-- Footer: same as the other pages (styles in shared.css). -->
+  <footer>
+    <div class="footer-brand">
+      <img class="brand-icon" src="logo.png" alt="Logo de Swap Solana Tokens">
+      Swap Solana Tokens
+    </div>
+    <div class="footer-powered">
+      Con tecnología de
+      <a href="https://jup.ag" target="_blank" rel="noopener noreferrer">
+        <img class="jupiter-logo-img" src="https://static.jup.ag/jup/icon.png" alt="Logo de Jupiter">
+        Jupiter
+      </a>
+      &amp;
+      <a href="https://mayan.finance" target="_blank" rel="noopener noreferrer">
+        <img class="jupiter-logo-img" src="https://www.google.com/s2/favicons?sz=64&domain=mayan.finance" alt="Logo de Mayan">
+        Mayan
+      </a>
+    </div>
+    <p class="footer-copy"><a href="/?lang=es" class="footer-contact-email">Inicio</a> · <a href="swap-and-bridge-guide-es.html" class="footer-contact-email">Guía de swap y bridge</a> · <a href="learn.html" class="footer-contact-email">Aprende y seguridad</a></p>
+    <p class="footer-copy">Sin afiliación con Jupiter Exchange ni Mayan · Sin custodia · Úsalo bajo tu propio riesgo</p>
+    <p class="footer-copy footer-contact-line">
+      © 2026 Swap Solana Tokens · Contacto:
+      <a href="mailto:support@swapsolanatokens.com" class="footer-contact-email">support@swapsolanatokens.com</a>
+      <span class="footer-contact-sep">·</span>
+      <a class="social-link-inline" href="https://x.com/swapsolanasite" target="_blank" rel="noopener noreferrer" aria-label="Swap Solana Tokens en X">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+      </a>
+      <span class="footer-contact-sep">·</span>
+      <a class="social-link-inline" href="https://t.me/SwapSolanaTokens" target="_blank" rel="noopener noreferrer" aria-label="Swap Solana Tokens en Telegram">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M21.94 4.6 18.6 20.16c-.25 1.13-.9 1.4-1.83.87l-5.06-3.73-2.44 2.35c-.27.27-.5.5-1.02.5l.36-5.16 9.4-8.5c.41-.36-.09-.56-.63-.2L6.3 13.06l-5.02-1.57c-1.09-.34-1.11-1.09.23-1.61L20.6 3.32c.91-.33 1.71.22 1.34 1.28z"/>
+        </svg>
+      </a>
+    </p>
+  </footer>
+</body>
+</html>
